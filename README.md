@@ -63,3 +63,6 @@ A machine learning web application that checks whether a URL is safe to open. Th
 - **GitHub:** [github.com/amanyadav199](https://github.com/amanyadav199)
 - **LinkedIn:** [linkedin.com/in/aman-yadav-220708443](https://www.linkedin.com/in/aman-yadav-220708443)
 - **Email:** [yyadavaman19@gmail.com](mailto:yyadavaman19@gmail.com)
+
+- ## Screenshots
+![PhishGuard](image.png)
