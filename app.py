@@ -36,38 +36,6 @@ def db():
     return conn
 
 def init_db():
- def send_reset_email(email, token):
-    base_url = os.environ.get("APP_BASE_URL", "http://127.0.0.1:5000").rstrip("/")
-    link = base_url + "/reset-password/" + token
-    host = os.environ.get("SMTP_HOST")
-    username = os.environ.get("SMTP_USERNAME")
-    password = os.environ.get("SMTP_PASSWORD")
-    if not host or not username or not password:
-        print("Password reset link: " + link, flush=True)
-        return
-    import smtplib
-    from email.message import EmailMessage
-    port = int(os.environ.get("SMTP_PORT", "587"))
-    message = EmailMessage()
-    message["Subject"] = "Reset your PhishGuard password"
-    message["From"] = os.environ.get("SMTP_FROM", username)
-    message["To"] = email
-    message.set_content(
-        "Hello,\n\n"
-        "We received a request to reset your PhishGuard password.\n\n"
-        "Open this link to choose a new password:\n" + link + "\n\n"
-        "This link will expire in one hour. If you did not ask for this, "
-        "you can ignore this email.\n\n"
-        "PhishGuard"
-    )
-    if port == 465:
-        server = smtplib.SMTP_SSL(host, port, timeout=10)
-    else:
-        server = smtplib.SMTP(host, port, timeout=10)
-        server.starttls()
-    with server:
-        server.login(username, password)
-        server.send_message(message)
     conn = db()
     conn.execute("""
         CREATE TABLE IF NOT EXISTS users (
