@@ -1,0 +1,80 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhishGuard AI - Sign in</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,Arial,sans-serif;color:#fff;min-height:100vh;background:#020617;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+radial-gradient(700px 500px at 96% 35%,#0f766e66,transparent 60%),
+radial-gradient(650px 500px at 2% 92%,#1d4ed855,transparent 60%),
+radial-gradient(600px 400px at 50% 0%,#0c2a4d99,transparent 65%),#020617}
+.net{position:fixed;z-index:-1;opacity:.8;filter:drop-shadow(0 0 8px #2dd4bf)}
+.net line{stroke:#155e75;stroke-width:1}.net circle{fill:#5eead4}
+.net1{right:-40px;top:130px}.net2{left:-60px;bottom:-30px}
+.wrap{max-width:1220px;margin:auto;padding:0 28px 50px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:1px solid #1e293b}
+.logo{font-size:28px;font-weight:900;color:#fff;text-decoration:none}.logo span{color:#38bdf8}
+.logo small{display:block;font-size:11px;color:#94a3b8;font-weight:500}
+.ai{font-size:11px;border:1px solid #155e75;color:#67e8f9;border-radius:6px;padding:2px 7px;vertical-align:top}
+.menu{display:flex;gap:30px;align-items:center;color:#e2e8f0;font-size:14px;font-weight:600}
+.menu a{color:#e2e8f0;text-decoration:none}
+.reg{border:1.5px solid #38bdf8;color:#7dd3fc!important;padding:10px 22px;border-radius:9px;background:#082f4966}
+.card{max-width:430px;margin:48px auto 0;background:linear-gradient(180deg,#0a1f3ae8,#061426f2);
+border:1px solid #1d4e6b;border-radius:18px;padding:38px 34px 30px;text-align:center;
+box-shadow:0 0 70px #0ea5e933,0 30px 70px #000c}
+.icon{width:62px;height:62px;margin:auto;display:grid;place-items:center;font-size:30px;
+border:1.5px solid #2dd4bf;border-radius:14px;background:#042f2e88;box-shadow:0 0 35px #2dd4bf66}
+h1{font-size:27px;font-weight:900;margin:24px 0 10px;letter-spacing:-.5px}
+.sub{color:#a8bdd3;line-height:1.55;font-size:15px;font-weight:500;margin-bottom:28px}
+label{display:flex;justify-content:space-between;text-align:left;font-size:13px;color:#cbd5e1;font-weight:600;margin:18px 0 8px}
+label a{color:#94a3b8;text-decoration:none;font-weight:500}
+.field{display:flex;align-items:center;gap:10px;background:#071426;border:1px solid #1e3a52;border-radius:9px;padding:0 14px}
+.field:focus-within{border-color:#2dd4bf;box-shadow:0 0 0 3px #2dd4bf22,0 0 25px #2dd4bf33}
+input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-size:15px;padding:14px 0}
+.eye{background:none;border:0;color:#94a3b8;cursor:pointer;font-size:16px}
+.err{margin-top:16px;border:1px solid #991b1b;background:#450a0a;color:#fca5a5;padding:11px;border-radius:9px;font-size:13px;font-weight:700}
+.btn{width:100%;margin-top:24px;border:0;border-radius:9px;padding:15px;font-size:15px;font-weight:900;color:#02131a;cursor:pointer;
+background:linear-gradient(90deg,#38bdf8,#2dd4bf);box-shadow:0 0 35px #2dd4bf66}
+.or{display:flex;align-items:center;gap:14px;color:#94a3b8;font-size:13px;margin:24px 0 16px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:#1e3a52}
+.social{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.social button{background:#071426cc;border:1px solid #1e3a52;color:#fff;border-radius:9px;padding:13px;font-weight:700;cursor:pointer}
+.keep{display:flex;justify-content:center;gap:8px;color:#cbd5e1;font-size:13px;margin:22px 0 16px}
+.keep input{flex:none;width:auto;padding:0;accent-color:#2dd4bf}
+.bottom{color:#94a3b8;font-size:13px}.bottom a{color:#38bdf8;text-decoration:none;font-weight:800}
+@media(max-width:800px){.menu{display:none}.card{margin-top:28px;padding:30px 22px}}
+</style></head><body>
+<svg class="net net1" width="520" height="360"><line x1="60" y1="300" x2="200" y2="180"/><line x1="200" y1="180" x2="330" y2="250"/><line x1="330" y1="250" x2="470" y2="90"/><line x1="200" y1="180" x2="360" y2="70"/><line x1="360" y1="70" x2="470" y2="90"/><line x1="330" y1="250" x2="430" y2="320"/><circle cx="60" cy="300" r="4"/><circle cx="200" cy="180" r="5"/><circle cx="330" cy="250" r="4"/><circle cx="470" cy="90" r="5"/><circle cx="360" cy="70" r="3"/><circle cx="430" cy="320" r="4"/></svg>
+<svg class="net net2" width="520" height="360"><line x1="40" y1="320" x2="180" y2="210"/><line x1="180" y1="210" x2="300" y2="280"/><line x1="300" y1="280" x2="460" y2="140"/><line x1="180" y1="210" x2="330" y2="110"/><line x1="330" y1="110" x2="460" y2="140"/><circle cx="40" cy="320" r="4"/><circle cx="180" cy="210" r="5"/><circle cx="300" cy="280" r="4"/><circle cx="460" cy="140" r="5"/><circle cx="330" cy="110" r="3"/></svg>
+<div class="wrap">
+<nav><a class="logo" href="/">🛡️ Phish<span>Guard</span> <span class="ai">AI</span><small>AI Phishing Detection</small></a>
+<div class="menu"><a href="/#how-it-works">How it works</a><a href="/#threat-intel">Threat intelligence</a><a href="/#api">API</a><a href="/#pricing">Pricing</a><a class="reg" href="/signup">Register</a></div></nav>
+
+<form class="card" method="post" action="/login">
+<div class="icon">🛡️</div>
+<h1>Welcome back to PhishGuard</h1>
+<div class="sub">Secure access to AI phishing intelligence and<br>real-time threat detection.</div>
+
+<label for="email">Email address</label>
+<div class="field">✉️<input id="email" name="email" type="email" placeholder="name@company.co.uk" autocomplete="email" required></div>
+
+<label for="pass">Password <a href="/forgot-password">Forgot your password?</a></label>
+<div class="field">🔒<input id="pass" name="password" type="password" placeholder="••••••••••" autocomplete="current-password" required>
+<button type="button" class="eye" aria-label="Show or hide password" onclick="pass.type=pass.type=='password'?'text':'password'">👁️</button></div>
+
+{% if error %}<div class="err">{{ error }}</div>{% endif %}
+<button class="btn" type="submit">Sign in to PhishGuard &nbsp;&nbsp;&nbsp;→</button>
+
+<div class="or">Or continue with</div>
+<div class="social">
+<button type="button" onclick="showNotice('Google sign-in is not available yet. Please sign in with your email address and password.')"><b style="color:#ea4335">G</b> Google</button>
+<button type="button" onclick="showNotice('Okta and SAML sign-in are not available yet. Please sign in with your email address and password.')">⚙️ Okta / SAML</button>
+</div>
+<div class="err" id="notice" style="display:none"></div>
+
+<div class="keep"><input type="checkbox" id="keep" name="remember"> <label for="keep" style="margin:0">Keep me signed in on this device</label></div>
+<div class="bottom">Do not have an account? <a href="/signup">Create an account</a></div>
+</form></div>
+<script>
+function showNotice(text){var n=document.getElementById('notice');n.style.display='block';n.textContent=text}
+</script></body></html>

@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhishGuard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:#050b14;color:#eef6ff;background-image:radial-gradient(circle at 80% 0,#0b3b4a55,transparent 35%),radial-gradient(circle at 10% 20%,#123a6b44,transparent 30%)}
+.wrap{max-width:1080px;margin:auto;padding:28px 22px 50px}
+nav{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:800}.logo span{color:#2dd4bf}
+.pill{border:1px solid #1e3a4c;padding:8px 14px;border-radius:99px;color:#9fd8d2;font-size:13px}
+h1{font-size:56px;line-height:1.05;margin:70px 0 14px;max-width:650px}
+.sub{color:#9db4c6;font-size:18px;margin-bottom:30px}
+form{display:flex;gap:12px;background:#0a1624;border:1px solid #1c3448;padding:10px;border-radius:18px;box-shadow:0 20px 60px #0008}
+input{flex:1;background:transparent;border:0;outline:0;color:white;font-size:17px;padding:14px}
+button{background:linear-gradient(135deg,#14b8a6,#2563eb);color:white;border:0;border-radius:13px;padding:0 30px;font-size:16px;font-weight:700;cursor:pointer}
+.scan{height:3px;background:#12283c;border-radius:9px;overflow:hidden;margin:14px 4px;display:none}
+.scan i{display:block;height:100%;width:35%;background:#2dd4bf;animation:go 1s infinite alternate}
+@keyframes go{from{transform:translateX(0)}to{transform:translateX(280%)}}
+.card{display:none;margin-top:26px;background:#0a1624cc;border:1px solid #1c3448;border-radius:22px;padding:28px;gap:34px;align-items:center}
+.meter{position:relative;width:190px;height:190px;flex:none}
+.meter svg{transform:rotate(-90deg)}circle{fill:none;stroke-width:14}
+.bg{stroke:#162b3f}.fg{stroke:#22c55e;stroke-linecap:round;transition:1s}
+.num{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.num b{font-size:52px}.num small{color:#8fa9bc}
+h2{font-size:38px;margin:0 0 8px}.domain{font-size:20px;color:#c7d9e8;margin-bottom:18px}
+.reason{background:#0e1e30;border:1px solid #1c3448;border-radius:13px;padding:13px 16px;margin:9px 0;color:#c7d9e8}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.stat,.hist{background:#0a1624;border:1px solid #1c3448;border-radius:18px;padding:20px}
+.stat b{font-size:32px;display:block}.stat span,.hist span{color:#8fa9bc}
+.hist{margin-top:16px}.hist div{padding:10px 0;border-bottom:1px solid #14283c;display:flex;justify-content:space-between;gap:15px}
+@media(max-width:700px){h1{font-size:40px}form{flex-direction:column}button{padding:16px}.card{flex-direction:column;align-items:flex-start}.stats{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<nav><div class="logo">🛡️ Phish<span>Guard</span></div><div class="pill">AI Phishing Detection</div></nav>
+<h1>Is this link safe to open?</h1>
+<div class="sub">Paste any link. PhishGuard checks it before you click.</div>
+<form id="f"><input id="u" placeholder="Paste a link, e.g. https://www.google.com" autocomplete="off"><button id="btn">Check link</button></form>
+<div class="scan" id="scan"><i></i></div>
+<section class="card" id="out">
+<div class="meter"><svg width="190" height="190"><circle class="bg" cx="95" cy="95" r="78"></circle><circle class="fg" id="ring" cx="95 cy="95" r="78"></circle></svg>
+<div class="num"><b id="score">0</b><small>out of 100</small></div></div>
+<div style="flex:1"><h2 id="title"></h2><div class="domain" id="domain"></div><div id="reasons"></div></div>
+</section>
+<div class="stats">
+<div class="stat"><b id="s1">0</b><span>Checked</span></div>
+<div class="stat"><b id="s2">0</b><span>Safe</span></div>
+<div class="stat"><b id="s3">0</b><span>Phishing caught</span></div></div>
+<div class="hist"><b>Recent checks</b><div id="hist"><span>No link checked yet</span></div></div>
+</div>
+<script>
+const f=document.getElementById('f'),u=document.getElementById('u'),out=document.getElementById('out');
+let st=JSON.parse(localStorage.pg_stats||'{"c":0,"s":0,"p":0}');
+let hi=JSON.parse(localStorage.pg_hist||'[]');
+function draw(){s1.textContent=st.c;s2.textContent=st.s;s3.textContent=st.p;
+hist.innerHTML=hi.length?hi.map(x=>'<div><span>'+x[0]+'</span><b>'+x[1]+'</b></div>').join(''):'<span>No link checked yet</span>'}
+draw();
+f.onsubmit=async e=>{e.preventDefault();btn.textContent='Scanning...';scan.style.display='block';
+try{const d=await(await fetch('/check?url='+encodeURIComponent(u.value))).json();
+scan.style.display='none';btn.textContent='Check link';out.style.display='flex';
+if(d.error){title.textContent=d.error;domain.textContent='';reasons.innerHTML='';return}
+const map={safe:['Looks safe','#22c55e'],suspicious:['Be careful','#f59e0b'],phishing:['Likely phishing','#ef4444']};
+title.textContent=map[d.verdict][0];title.style.color=map[d.verdict][1];
+domain.textContent=d.domain;score.textContent=d.score;
+const ring=document.getElementById('ring'),len=2*Math.PI*78;
+ring.style.stroke=map[d.verdict][1];ring.style.strokeDasharray=len;
+ring.style.strokeDashoffset=len-(len*d.score/100);
+reasons.innerHTML=(d.trusted?['This domain is on the trusted list.']:d.reasons)
+.map(r=>'<div class="reason">• '+r+'</div>').join('');
+st.c++;if(d.verdict=='safe')st.s++;if(d.verdict=='phishing')st.p++;
+hi.unshift([d.domain,map[d.verdict][0]]);hi=hi.slice(0,5);
+localStorage.pg_stats=JSON.stringify(st);localStorage.pg_hist=JSON.stringify(hi);draw();
+}catch{scan.style.display='none';btn.textContent='Check link';
+out.style.display='flex';title.textContent='Cannot reach the server';
+domain.textContent='Check that app.py is running.';reasons.innerHTML=''}};
+</script></body></html>

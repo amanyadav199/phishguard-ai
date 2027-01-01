@@ -1,0 +1,10 @@
+Flask
+gunicorn
+joblib
+scikit-learn
+numpy
+Pillow
+rapidocr-onnxruntime
+faster-whisper
+requests
+beautifulsoup4

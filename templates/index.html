@@ -1,0 +1,712 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PhishGuard AI - Check whether a link is safe</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,Arial,sans-serif;color:#fff;min-height:100vh;background:#020617;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-3;background:
+radial-gradient(750px 550px at 95% 8%,#14b8a6aa,transparent 58%),
+radial-gradient(650px 500px at 88% 42%,#0369a188,transparent 60%),
+radial-gradient(650px 500px at 0% 58%,#1d4ed866,transparent 60%),
+radial-gradient(550px 380px at 50% 0%,#0c2a4daa,transparent 65%),#020617}
+.waves{position:fixed;left:0;right:0;top:34%;height:360px;z-index:-2;pointer-events:none;opacity:.95;filter:drop-shadow(0 0 12px #2dd4bf)}
+.waves path{fill:none;stroke-linecap:round}
+.wrap{max-width:1120px;margin:auto;padding:0 24px 50px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid #1e293b}
+.logo{font-size:27px;font-weight:900;color:#fff;text-decoration:none}.logo span{color:#38bdf8}
+.logo small{display:block;font-size:11px;color:#94a3b8;font-weight:500}
+.ai{font-size:11px;border:1px solid #155e75;color:#67e8f9;border-radius:6px;padding:2px 7px;vertical-align:top}
+.menu{display:flex;gap:24px;align-items:center;color:#e2e8f0;font-size:14px;font-weight:600}
+.menu a{color:#e2e8f0;text-decoration:none}
+.sign{border:1px solid #334155;padding:9px 18px;border-radius:999px;background:#0f172acc;white-space:nowrap;color:#e2e8f0;text-decoration:none}
+.try{background:linear-gradient(90deg,#2563eb,#14b8a6);color:#02131a!important;padding:11px 19px;border-radius:9px;font-weight:900;box-shadow:0 0 28px #14b8a688}
+.hero{text-align:center;padding:52px 0 24px}
+.badge{color:#2dd4bf;letter-spacing:3px;font-size:13px;font-weight:800;text-shadow:0 0 18px #2dd4bf}
+h1{font-size:68px;font-weight:900;margin:16px 0 12px;letter-spacing:-2px;text-shadow:0 4px 30px #000}
+h1 span{background:linear-gradient(90deg,#2dd4bf,#38bdf8);-webkit-background-clip:text;color:transparent}
+.sub{color:#a8bdd3;font-size:21px;line-height:1.45;font-weight:500}
+form{display:flex;gap:12px;max-width:880px;margin:30px auto 10px;background:#071426ee;border:1px solid #1d6b8a;padding:9px;border-radius:16px;box-shadow:0 0 0 4px #0ea5e914,0 0 55px #0ea5e944,0 24px 60px #000a}
+input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-size:17px;font-weight:600;padding:14px}
+button{background:linear-gradient(90deg,#2563eb,#2dd4bf);color:#02131a;border:0;border-radius:11px;padding:0 30px;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 0 30px #2dd4bf88}
+.meta{max-width:880px;margin:auto;display:flex;justify-content:space-between;color:#8aa3bb;font-size:13px;font-weight:600}
+.scan{height:3px;max-width:880px;background:#12283c;border-radius:9px;overflow:hidden;margin:14px auto;display:none}
+.scan i{display:block;height:100%;width:35%;background:#2dd4bf;animation:go 1s infinite alternate}
+@keyframes go{from{transform:translateX(0)}to{transform:translateX(280%)}}
+.card{display:none;margin-top:28px;border:1px solid var(--c);border-radius:20px;padding:26px;gap:30px;
+background:linear-gradient(90deg,var(--soft),#071426f2 45%);box-shadow:0 0 70px var(--glow),inset 0 0 70px var(--soft)}
+.left{text-align:center;border-right:1px solid #ffffff14;padding-right:30px;display:grid;place-content:center}
+.meter{position:relative;width:220px;height:220px;margin:auto;border-radius:50%;
+background:radial-gradient(circle,var(--soft),transparent 68%);box-shadow:0 0 75px var(--glow),inset 0 0 55px var(--glow)}
+.meter svg{transform:rotate(-90deg)}circle{fill:none}
+.bg{stroke:#ffffff14;stroke-width:16}.fg{stroke:var(--c);stroke-width:16;stroke-linecap:round;transition:1s;stroke-dasharray:490;stroke-dashoffset:490;filter:drop-shadow(0 0 16px var(--c))}
+.ring2{stroke:var(--c);stroke-width:3;opacity:.5;stroke-dasharray:3 7}
+.num{position:absolute;inset:0;display:grid;place-content:center}.num b{font-size:62px;font-weight:900}.num small{color:#e2e8f0;font-weight:600}
+.risk{display:inline-block;margin-top:16px;border:1px solid var(--c);color:#fecaca;background:#450a0a99;padding:7px 15px;border-radius:8px;font-size:12px;letter-spacing:1px;font-weight:800}
+.tag{display:inline-block;border:1px solid var(--c);color:#fca5a5;background:#450a0a99;padding:6px 12px;border-radius:7px;font-size:12px;letter-spacing:1px;font-weight:900}
+h2{font-size:42px;font-weight:900;margin:12px 0 10px;letter-spacing:-1px}
+.domain{color:#cbd5e1;font-weight:600}.domain b{color:#fff;font-size:17px}
+.warn{float:right;border:1px solid #991b1b;background:#450a0a;color:#fca5a5;padding:8px 13px;border-radius:8px;font-size:13px;font-weight:700}
+.desc{color:#a8bdd3;line-height:1.65;max-width:580px;font-weight:500}
+.why{font-weight:800;margin:20px 0 12px}
+.reasons{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:13px}
+.reason{background:#081a2eee;border:1px solid #1e3a52;border-radius:13px;padding:16px;color:#a8bdd3;line-height:1.55;font-size:14px;font-weight:500}
+.reason .ric{font-size:22px;display:block;margin-bottom:8px}
+.reason h4{margin:0 0 6px;color:#fff;font-size:16px}
+.sev{display:inline-block;font-size:10px;letter-spacing:1px;font-weight:900;padding:3px 8px;border-radius:6px;margin-bottom:10px}
+.sev-high{border-color:#991b1b}.sev-high .sev{background:#450a0a;color:#f87171}
+.sev-medium{border-color:#92400e}.sev-medium .sev{background:#451a03;color:#fbbf24}
+.sev-low{border-color:#155e75}.sev-low .sev{background:#082f49;color:#67e8f9}
+.sev-safe{border-color:#166534}.sev-safe .sev{background:#052e22;color:#4ade80}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px}
+.stat,.hist,.stay,.panel{background:#071426e8;border:1px solid #16324e;border-radius:16px;padding:20px}
+.ic{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;margin-right:10px;vertical-align:middle}
+.icb{background:#172554;box-shadow:0 0 18px #2563eb66}.icg{background:#052e22;box-shadow:0 0 18px #22c55e55}.icr{background:#3b0a12;box-shadow:0 0 18px #ef444455}.ica{background:#451a03;box-shadow:0 0 18px #f59e0b55}
+.stat span{color:#cbd5e1;font-weight:700}.stat b{font-size:36px;font-weight:900;display:block;margin:6px 0 2px}.stat small{color:#2dd4bf;font-weight:700}
+.bottom{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-top:16px}
+.hist div{padding:12px 0;border-bottom:1px solid #12283c;display:flex;justify-content:space-between;gap:14px;color:#e2e8f0;font-weight:600}
+.pill{padding:4px 12px;border-radius:7px;font-size:12px;font-weight:800}
+.pillok{background:#052e22;color:#4ade80}.pillbad{background:#450a0a;color:#f87171}.pillwarn{background:#451a03;color:#fbbf24}
+.stay{background:radial-gradient(240px 180px at 92% 92%,#0f766eaa,transparent 65%),#071426e8}
+.stay p,.panel p{color:#a8bdd3;line-height:1.65;font-weight:500}.stay a{color:#2dd4bf;text-decoration:none;font-weight:800}
+.section{margin-top:54px;scroll-margin-top:24px}
+.section h2{font-size:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:16px}
+.panel h3{margin:0 0 10px;font-size:19px}
+.price{font-size:34px;font-weight:900}
+code{color:#67e8f9;word-break:break-all}
+.burger{display:none;background:#0f172a88;border:1px solid #334155;color:#fff;border-radius:9px;padding:9px 14px;font-size:18px;cursor:pointer;box-shadow:none}
+.mobile-sign{display:none;color:#e2e8f0;text-decoration:none;font-size:14px;font-weight:700;border:1px solid #334155;padding:9px 14px;border-radius:9px;background:#0f172a88}
+.nav-actions{display:flex;gap:10px;align-items:center}
+@media(max-width:800px){.wrap{padding:0 16px 50px}.logo{font-size:21px}.nav-actions{margin-left:auto}.mobile-sign{padding:8px 11px}.burger{padding:8px 11px}nav{flex-wrap:wrap}.mobile-sign{display:inline-block}.burger{display:block}.menu{display:none;width:100%;flex-direction:column;align-items:stretch;gap:6px;padding:14px 0 6px}.menu.open{display:flex}.menu a,.menu span{padding:12px 14px;border-radius:9px;background:#071426cc}.menu .try{text-align:center}h1{font-size:43px}.card{flex-direction:column}.left{border:0;padding:0}.stats,.bottom{grid-template-columns:1fr}form{flex-direction:column}button{padding:16px}.warn{float:none;display:inline-block;margin-top:10px}}
+</style></head><body>
+<svg class="waves" viewBox="0 0 1440 360" preserveAspectRatio="none">
+<path d="M-40 210 C180 90,300 330,520 210 S900 80,1120 200 S1360 300,1500 170" stroke="#2dd4bf" stroke-width="2.5" opacity=".9"/>
+<path d="M-40 240 C200 130,320 350,540 240 S920 120,1140 230 S1380 320,1500 210" stroke="#38bdf8" stroke-width="1.6" opacity=".7"/>
+<path d="M-40 180 C160 70,300 300,500 180 S880 50,1100 170 S1340 270,1500 140" stroke="#5eead4" stroke-width="1.2" opacity=".55"/>
+<path d="M-40 275 C220 170,340 370,560 270 S940 160,1160 260 S1400 345,1500 245" stroke="#2563eb" stroke-width="1.4" opacity=".6"/>
+</svg>
+<div class="wrap">
+<nav><a class="logo" href="/">🛡️ Phish<span>Guard</span> <span class="ai">AI</span><small>AI Phishing Detection</small></a>
+<div class="menu" id="menu">
+  <a href="#threat-intelligence">Threat Intelligence</a>
+  <a href="/simulator">Attack Simulator</a>
+  <a href="/quiz">Human Firewall</a>
+  <a href="#api">API</a>
+</div>
+<div class="nav-actions">
+  {% if user_name %}
+    <span class="sign">👤 {{ user_name }}</span>
+    <a class="sign" href="/logout">Sign out</a>
+  {% else %}
+    <a class="sign" href="/login">Sign in</a>
+    <a class="try" href="/signup">Try free →</a>
+  {% endif %}
+  <button class="burger" id="burger" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="menu">☰</button>
+</div></nav>
+
+<section class="hero" id="checker"><div class="badge">● REAL-TIME AI THREAT ANALYSIS</div>
+<h1>Is this link <span>safe</span> to open?</h1>
+<div class="sub">Paste any link. PhishGuard checks<br>it before you click.</div>
+<form id="f"><input id="u" placeholder="Paste a link, for example https://www.google.co.uk" autocomplete="off"><button id="btn">⌕ Check link</button></form>
+<div class="meta"><span>🔒 No account needed • Fast scan • Never click the link</span><span>Powered by more than 40 signals</span></div>
+<div class="scan" id="scan"><i></i></div></section>
+
+<section class="card" id="out">
+<div class="left"><div class="meter"><svg width="220" height="220"><circle class="ring2" cx="110" cy="110" r="98"></circle><circle class="bg" cx="110" cy="110" r="78"></circle><circle class="fg" id="ring" cx="110" cy="110" r="78"></circle></svg>
+<div class="num"><b id="score">0</b><small>out of 100</small></div></div><span class="risk" id="risklabel">⚠ RISK SCORE</span></div>
+<div style="flex:1"><span class="tag" id="tag"></span><h2 id="title"></h2>
+<div class="domain">Domain<br><b id="domain"></b> <span class="warn" id="warn"></span></div>
+<p class="desc" id="desc"></p><div class="why" id="why">🛡️ Why we flagged it</div>
+<div class="reasons" id="reasons"></div></div></section>
+
+<div class="stats">
+<div class="stat"><span class="ic icb">🛡️</span><span>Checked</span><b id="s1">0</b><small>↑ links scanned by you</small></div>
+<div class="stat"><span class="ic icg">✓</span><span>Safe</span><b id="s2">0</b><small id="p2"></small></div>
+<div class="stat"><span class="ic ica">⚠️</span><span>Suspicious</span><b id="s4">0</b><small id="p4" style="color:#fbbf24"></small></div>
+<div class="stat"><span class="ic icr">✖</span><span>Phishing caught</span><b id="s3">0</b><small id="p3" style="color:#f87171"></small></div></div>
+
+<div class="bottom">
+<div class="hist"><b>◷ Recent checks</b><div id="hist"></div></div>
+<div class="stay"><b>🛡️ Stay one click ahead.</b><p>PhishGuard AI analyses web addresses, domains and warning signs before you open a link.</p><a href="#how-it-works">Learn how it works →</a></div>
+</div>
+
+<section class="section" id="how-it-works">
+<h2>How it works</h2>
+<div class="grid">
+<div class="panel"><h3>1. Paste the link</h3><p>Copy the full web address and paste it into the checker. Do not open the link first.</p></div>
+<div class="panel"><h3>2. We analyse it</h3><p>PhishGuard examines the domain and address structure, then combines those signals with the AI model.</p></div>
+<div class="panel"><h3>3. Read the verdict</h3><p>You receive a risk score from 0 to 100, a clear verdict and the reasons behind it.</p></div>
+</div></section>
+
+<section class="section" id="threat-intelligence">
+<h2>Threat intelligence</h2>
+<div class="grid">
+<div class="panel"><h3>Impersonation</h3><p>Attackers copy the names of banks, delivery firms and well-known services to win your trust.</p></div>
+<div class="panel"><h3>Urgent language</h3><p>Messages that demand immediate action are often designed to stop you thinking carefully.</p></div>
+<div class="panel"><h3>Unusual domains</h3><p>Extra words, misspellings and unfamiliar endings can indicate that a site is not genuine.</p></div>
+</div></section>
+
+<section class="section" id="api">
+<h2>API</h2>
+<div class="panel"><p>Developers can check a link by sending a request to:</p>
+<p><code>/check?url=https://example.co.uk</code></p>
+<p>The response contains the domain, risk score, verdict and warning signs in JSON format.</p></div>
+</section>
+
+<section class="section" id="pricing">
+<h2>Pricing</h2>
+<div class="grid">
+<div class="panel"><h3>Free</h3><div class="price">£0</div><p>Check links, create an account and view your recent checks.</p></div>
+<div class="panel"><h3>Professional</h3><div class="price">£9 <small>per month</small></div><p>Planned for heavier use, reporting and team features.</p></div>
+<div class="panel"><h3>Organisation</h3><div class="price">Custom</div><p>Planned for organisations that require API access and centralised controls.</p></div>
+</div></section>
+
+</div>
+<script>
+const burger=document.getElementById('burger'),menu=document.getElementById('menu');
+burger.onclick=()=>{const open=menu.classList.toggle('open');burger.textContent=open?'✕':'☰';burger.setAttribute('aria-expanded',open);burger.setAttribute('aria-label',open?'Close navigation menu':'Open navigation menu')};
+menu.querySelectorAll('a').forEach(a=>a.onclick=()=>{menu.classList.remove('open');burger.textContent='☰';burger.setAttribute('aria-expanded','false')});
+const f=document.getElementById('f'),u=document.getElementById('u'),out=document.getElementById('out');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st=JSON.parse(localStorage.pg_stats||'{"c":0,"s":0,"p":0,"w":0}');
+if(st.w===undefined)st.w=Math.max(0,st.c-st.s-st.p);
+let hi=JSON.parse(localStorage.pg_hist||'[]');
+function draw(){s1.textContent=st.c;s2.textContent=st.s;s3.textContent=st.p;s4.textContent=st.w;
+p2.textContent=st.c?'✓ '+(st.s/st.c*100).toFixed(1)+'% safe':'';
+p4.textContent=st.c?'▲ '+(st.w/st.c*100).toFixed(1)+'% suspicious':'';
+p3.textContent=st.c?'▲ '+(st.p/st.c*100).toFixed(1)+'% blocked':'';
+hist.innerHTML=hi.length?hi.map(x=>'<div><span>'+esc(x[0])+'</span><span class="pill '+x[2]+'">'+esc(x[1])+'</span></div>').join(''):'<div><span>No link checked yet</span></div>'}
+draw();
+async function loadHistory(){
+try{const d=await(await fetch('/history')).json();
+if(!d.logged_in)return;
+st=d.stats;
+const labels={safe:['Looks safe','pillok'],suspicious:['Be careful','pillwarn'],phishing:['Likely phishing','pillbad']};
+hi=d.recent.map(r=>[r.domain,labels[r.verdict][0],labels[r.verdict][1]]);
+draw()}catch{}}
+loadHistory();
+f.onsubmit=async e=>{e.preventDefault();btn.textContent='Scanning...';scan.style.display='block';
+try{const d=await(await fetch('/check?url='+encodeURIComponent(u.value))).json();
+scan.style.display='none';btn.textContent='⌕ Check link';out.style.display='flex';
+if(d.error){title.textContent=d.error;domain.textContent='';desc.textContent='';reasons.innerHTML='';tag.textContent='ERROR';warn.textContent='';score.textContent='0';return}
+const map={safe:['Looks safe','#22c55e','#22c55e55','#052e22cc','SAFE','This link looks safe to open.','pillok'],
+suspicious:['Be careful','#f59e0b','#f59e0b55','#451a03cc','SUSPICIOUS','This link shows some warning signs. Think carefully before you click.','pillwarn'],
+phishing:['Likely phishing ⚠','#ef4444','#ef444477','#450a0acc','⚠ LIKELY PHISHING','This link shows several high-risk indicators and matches known phishing patterns.','pillbad']};
+const m=map[d.verdict];out.style.setProperty('--c',m[1]);out.style.setProperty('--glow',m[2]);out.style.setProperty('--soft',m[3]);
+tag.textContent=m[4];title.textContent=m[0];domain.textContent=d.domain;
+desc.textContent=m[5]+(d.expanded?' This link actually goes to '+d.final_url:'');
+warn.textContent=d.verdict=='phishing'?'Do not enter your credentials':'';
+warn.style.display=warn.textContent?'inline-block':'none';
+risklabel.textContent=d.verdict=='safe'?'✓ RISK SCORE':'⚠ RISK SCORE';
+risklabel.style.background=d.verdict=='safe'?'#052e22':'#450a0a99';
+risklabel.style.color=d.verdict=='safe'?'#4ade80':'#fecaca';
+score.textContent=d.score;ring.style.strokeDashoffset=490;
+requestAnimationFrame(()=>ring.style.strokeDashoffset=490-(490*d.score/100));
+why.textContent=d.verdict=='safe'?'🛡️ Why it looks safe':'🛡️ Why we flagged it';
+const icons={high:'✖',medium:'⚠',low:'ⓘ'};
+const moved=d.expanded?'<div class="reason sev-medium"><span class="ric">↪</span><span class="sev">REDIRECT</span><h4>This link goes somewhere else</h4>You entered '+esc(d.original_url)+' but it actually leads to '+esc(d.final_url)+'. We checked the final destination.</div>':'';
+if(d.trusted){reasons.innerHTML=moved+'<div class="reason sev-safe"><span class="ric">✓</span><span class="sev">TRUSTED</span><h4>Known genuine domain</h4>This domain is on our trusted list, so it matches the official website.</div>'}
+else if(d.reasons.length){reasons.innerHTML=moved+d.reasons.map(r=>'<div class="reason sev-'+r.severity+'"><span class="ric">'+icons[r.severity]+'</span><span class="sev">'+r.severity.toUpperCase()+' RISK</span><h4>'+esc(r.title)+'</h4>'+esc(r.detail)+'</div>').join('')}
+else{reasons.innerHTML=moved+'<div class="reason sev-safe"><span class="ric">✓</span><span class="sev">NO WARNING SIGNS</span><h4>Nothing unusual found</h4>The address structure looks normal and no known warning signs were found.</div>'}
+st.c++;if(d.verdict=='safe')st.s++;if(d.verdict=='suspicious')st.w++;if(d.verdict=='phishing')st.p++;
+hi.unshift([d.domain,m[0].replace(' ⚠',''),m[6]]);hi=hi.slice(0,5);
+localStorage.pg_stats=JSON.stringify(st);localStorage.pg_hist=JSON.stringify(hi);draw();loadHistory();
+out.scrollIntoView({behavior:'smooth'});
+}catch{scan.style.display='none';btn.textContent='⌕ Check link';out.style.display='flex';
+title.textContent='Cannot reach the server';domain.textContent='Please check that the application is running.'}};
+</script>
+<p style="text-align:center; padding:20px;">
+  <a href="/screenshot-page" style="color:#60a5fa; font-size:18px;">Check a screenshot</a>
+<p style="text-align:center; padding:20px;">
+  <a href="/screenshot-page" style="color:#60a5fa; font-size:18px;">Check a screenshot</a>
+</p>
+<script>
+(function () {
+  const heads = document.querySelectorAll('h1, h2, h3, h4, p, div, span');
+  let heading = null;
+  for (const el of heads) {
+    if (el.children.length === 0 && el.textContent.trim() === 'Recent checks') {
+      heading = el;
+      break;
+    }
+  }
+  if (!heading) return;
+  const box = heading.parentElement;
+  let node = heading.nextElementSibling;
+  while (node) {
+    node.style.display = 'none';
+    node = node.nextElementSibling;
+  }
+  const grid = document.createElement('div');
+  grid.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; margin-top:16px;';
+  box.appendChild(grid);
+
+  const colors = { safe: '#22c55e', suspicious: '#f59e0b', phishing: '#ef4444' };
+  const labels = { safe: 'Looks safe', suspicious: 'Suspicious', phishing: 'Likely phishing' };
+
+  async function draw() {
+    try {
+      const res = await fetch('/history');
+      const data = await res.json();
+      if (!data.recent || !data.recent.length) {
+        grid.innerHTML = '<p style="color:#94a3b8;">No checks yet.</p>';
+        return;
+      }
+      grid.innerHTML = data.recent.map(r => {
+        const c = colors[r.verdict] || '#94a3b8';
+        return '<div style="background:#0f172a; border:1px solid ' + c + '55; border-radius:14px; padding:16px; text-align:center;">' +
+          '<div style="font-weight:bold; word-break:break-all; min-height:20px;">' + r.domain + '</div>' +
+          '<div style="width:74px; height:74px; margin:14px auto; border:5px solid ' + c + '; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:bold; color:' + c + ';">' + r.score + '</div>' +
+          '<div style="color:' + c + '; font-size:14px;">' + (labels[r.verdict] || r.verdict) + '</div>' +
+          '</div>';
+      }).join('');
+    } catch (e) {}
+  }
+  draw();
+  setInterval(draw, 5000);
+})();
+</script>
+<script>
+(function () {
+  const grid = document.getElementById('hist');
+  if (!grid) return;
+  grid.style.cssText = 'display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px; margin-top:16px;';
+  const colors = { safe: '#22c55e', suspicious: '#f59e0b', phishing: '#ef4444' };
+  const labels = { safe: 'Looks safe', suspicious: 'Suspicious', phishing: 'Likely phishing' };
+  let last = '';
+  async function draw() {
+    try {
+      const res = await fetch('/history');
+      const data = await res.json();
+      const key = JSON.stringify(data.recent || []);
+      if (key === last) return;
+      last = key;
+      if (!data.recent || !data.recent.length) {
+        grid.innerHTML = '<p style="color:#94a3b8;">No checks yet.</p>';
+        return;
+      }
+      grid.innerHTML = data.recent.map(r => {
+        const c = colors[r.verdict] || '#94a3b8';
+        return '<div style="background:#0f172a; border:1px solid ' + c + '55; border-radius:14px; padding:16px; text-align:center;">' +
+          '<div style="font-weight:bold; word-break:break-all; min-height:20px;">' + r.domain + '</div>' +
+          '<div style="width:74px; height:74px; margin:14px auto; border:5px solid ' + c + '; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:bold; color:' + c + ';">' + r.score + '</div>' +
+          '<div style="color:' + c + '; font-size:14px;">' + (labels[r.verdict] || r.verdict) + '</div>' +
+          '</div>';
+      }).join('');
+    } catch (e) {}
+  }
+  draw();
+  setInterval(draw, 2000);
+})();
+</script>
+<style>
+  #hist > div { display: block !important; text-align: center !important; }
+  #hist > div > div { display: block !important; }
+  #hist > div > div:nth-child(2) {
+    display: flex !important;
+    margin: 14px auto !important;
+    align-items: center !important;
+    justify-content: center !important;
+  }
+</style>
+<style>
+  #hist { display:grid !important; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)) !important; gap:16px !important; margin-top:18px !important; }
+  #hist .pg-card { display:block !important; background:linear-gradient(180deg,#0d1830,#0a1226) !important; border:1px solid #1e3a5f !important; border-radius:16px !important; padding:18px 16px 16px !important; text-align:center !important; box-shadow:0 10px 30px rgba(0,0,0,.35) !important; }
+  #hist .pg-top { display:flex !important; align-items:center !important; gap:10px !important; text-align:left !important; }
+  #hist .pg-top img { width:30px !important; height:30px !important; border-radius:8px !important; background:#fff !important; padding:3px !important; box-sizing:border-box !important; }
+  #hist .pg-name { display:block !important; font-weight:700 !important; font-size:15px !important; color:#f1f5f9 !important; word-break:break-all !important; line-height:1.25 !important; }
+  #hist .pg-arc { width:112px !important; height:112px !important; margin:20px auto 6px !important; border-radius:50% !important; display:flex !important; align-items:center !important; justify-content:center !important; }
+  #hist .pg-inner { width:94px !important; height:94px !important; border-radius:50% !important; background:#0a1226 !important; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; }
+  #hist .pg-num { display:block !important; font-size:38px !important; font-weight:800 !important; color:#fff !important; line-height:1 !important; }
+  #hist .pg-of { display:block !important; font-size:11px !important; color:#7c8db0 !important; margin-top:4px !important; letter-spacing:.08em !important; }
+  #hist .pg-time { display:block !important; font-size:12.5px !important; color:#8fa3c4 !important; margin:10px 0 14px !important; }
+  #hist .pg-pill { display:block !important; padding:10px !important; border-radius:10px !important; font-size:14px !important; font-weight:600 !important; }
+</style>
+<script>
+(function () {
+  const grid = document.getElementById('hist');
+  if (!grid) return;
+  const colors = { safe:'#22c55e', suspicious:'#f59e0b', phishing:'#ef4444' };
+  const labels = { safe:'✓ Looks safe', suspicious:'⚠ Suspicious', phishing:'⚠ Likely phishing' };
+  function ago(t) {
+    if (!t) return 'Checked recently';
+    const d = new Date(t.replace(' ', 'T') + 'Z');
+    const mins = Math.max(0, Math.round((Date.now() - d) / 60000));
+    if (mins < 1) return 'Checked just now';
+    if (mins < 60) return 'Checked ' + mins + ' min ago';
+    const hrs = Math.round(mins / 60);
+    if (hrs < 24) return 'Checked ' + hrs + (hrs === 1 ? ' hr ago' : ' hrs ago');
+    const days = Math.round(hrs / 24);
+    return 'Checked ' + days + (days === 1 ? ' day ago' : ' days ago');
+  }
+  async function draw() {
+    try {
+      const res = await fetch('/history');
+      const data = await res.json();
+      const recent = data.recent || [];
+      if (!recent.length) {
+        grid.innerHTML = '<p style="color:#94a3b8;">No checks yet. Check a link above and it will appear here.</p>';
+        return;
+      }
+      const html = recent.map(r => {
+        const c = colors[r.verdict] || '#94a3b8';
+        const safety = Math.max(0, Math.min(100, 100 - r.score));
+        const deg = Math.round(safety * 3.6);
+        return '<div class="pg-card">' +
+                    '<div class="pg-top">' + (r.kind === 'voice' ? '<span style="font-size:21px;">🎙</span>' : r.kind === 'screenshot' ? '<span style="font-size:21px;">🖼</span>' : '<img src="https://www.google.com/s2/favicons?domain=' + r.domain + '&sz=64" alt="">') +
+          '<span class="pg-name">' + r.domain + '</span></div>' +
+          '<div class="pg-arc" style="background:conic-gradient(from 210deg, ' + c + ' 0deg ' + deg + 'deg, #1c2b47 ' + deg + 'deg 360deg) !important;">' +
+          '<div class="pg-inner"><span class="pg-num">' + safety + '</span><span class="pg-of">SAFETY / 100</span></div></div>' +
+          '<span class="pg-time">◷ ' + ago(r.time) + '</span>' +
+          '<span class="pg-pill" style="color:' + c + ' !important; background:' + c + '22 !important; border:1px solid ' + c + '66 !important;">' + (labels[r.verdict] || r.verdict) + '</span>' +
+          '</div>';
+      }).join('');
+      if (grid.innerHTML !== html) grid.innerHTML = html;
+    } catch (e) {}
+  }
+  draw();
+  setInterval(draw, 1500);
+})();
+</script>
+<script>
+(function () {
+  document.querySelectorAll('.pg-toggle').forEach(el => el.style.display = 'none');
+  document.querySelectorAll('a[href="/screenshot-page"]').forEach(a => a.style.display = 'none');
+  if (document.getElementById('pg-card')) return;
+
+  const input = document.querySelector('input[placeholder*="Paste"], input[placeholder*="paste"]');
+  if (!input) return;
+  let row = input.parentElement;
+  while (row && !row.querySelector('button')) row = row.parentElement;
+  if (!row) row = input.parentElement;
+
+  let examples = null;
+  document.querySelectorAll('div, p, span').forEach(el => {
+    if (!examples && el.children.length && el.textContent.includes('Try an example')) examples = el;
+  });
+
+  const card = document.createElement('div');
+  card.id = 'pg-card';
+  card.style.cssText = 'max-width:860px; margin:34px auto 10px; background:rgba(10,22,45,.88); border:1px solid #24406e; border-radius:20px; overflow:hidden; box-shadow:0 24px 60px rgba(0,0,0,.45); font-family:Arial,sans-serif; text-align:left;';
+  card.innerHTML =
+    '<div style="display:grid; grid-template-columns:1fr 1fr;">' +
+      '<button id="pg-tab-link" type="button">🔗&nbsp; Check link</button>' +
+      '<button id="pg-tab-shot" type="button">🖼&nbsp; Check screenshot</button>' +
+    '</div>' +
+    '<div id="pg-panel-link" style="padding:26px 28px 24px;"></div>' +
+    '<div id="pg-panel-shot" style="padding:26px 28px 24px; display:none;">' +
+      '<div id="pg-drop" style="border:2px dashed #33507f; border-radius:16px; padding:42px 20px; text-align:center; cursor:pointer; background:rgba(15,30,60,.45);">' +
+        '<div style="font-size:42px;">🖼</div>' +
+        '<div style="color:#e8eefb; font-size:17px; font-weight:600; margin-top:12px;">Drop a screenshot here or click to upload</div>' +
+        '<div style="color:#7c8db0; font-size:13px; margin-top:8px;">PNG, JPG or JPEG up to 5 MB</div>' +
+        '<img id="pg-preview" alt="" style="display:none; max-width:100%; max-height:260px; margin:18px auto 0; border-radius:12px;">' +
+        '<div id="pg-filename" style="color:#9fb2d1; font-size:13px; margin-top:10px;"></div>' +
+      '</div>' +
+      '<input type="file" id="pg-file" accept="image/png,image/jpeg" style="display:none;">' +
+      '<div style="text-align:center; margin-top:20px;">' +
+        '<button id="pg-shot-btn" type="button" style="background:linear-gradient(180deg,#2f8bff,#1668e8); color:#fff; border:0; padding:14px 42px; border-radius:12px; font-size:16px; font-weight:700; cursor:pointer; box-shadow:0 10px 28px rgba(37,99,235,.5);">Check screenshot</button>' +
+      '</div>' +
+      '<div id="pg-shot-result" style="display:none; margin-top:22px;"></div>' +
+    '</div>';
+
+  row.parentElement.insertBefore(card, row);
+  const linkPanel = card.querySelector('#pg-panel-link');
+  linkPanel.appendChild(row);
+  if (examples && examples !== row && !row.contains(examples)) linkPanel.appendChild(examples);
+
+  const tabLink = card.querySelector('#pg-tab-link');
+  const tabShot = card.querySelector('#pg-tab-shot');
+  const shotPanel = card.querySelector('#pg-panel-shot');
+  function styleTabs(shotActive) {
+    const base = 'border:0; padding:17px 10px; font-size:16px; font-weight:700; cursor:pointer; font-family:Arial,sans-serif;';
+    tabLink.style.cssText = base + (shotActive
+      ? 'background:rgba(30,48,82,.75); color:#9fb2d1;'
+      : 'background:linear-gradient(180deg,#2f8bff,#1668e8); color:#fff;');
+    tabShot.style.cssText = base + (shotActive
+      ? 'background:linear-gradient(180deg,#2f8bff,#1668e8); color:#fff;'
+      : 'background:rgba(30,48,82,.75); color:#9fb2d1;');
+    linkPanel.style.display = shotActive ? 'none' : 'block';
+    shotPanel.style.display = shotActive ? 'block' : 'none';
+  }
+  tabLink.addEventListener('click', () => styleTabs(false));
+  tabShot.addEventListener('click', () => styleTabs(true));
+  styleTabs(false);
+
+  const drop = card.querySelector('#pg-drop');
+  const file = card.querySelector('#pg-file');
+  const preview = card.querySelector('#pg-preview');
+  const filename = card.querySelector('#pg-filename');
+  drop.addEventListener('click', () => file.click());
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.borderColor = '#2f8bff'; });
+  drop.addEventListener('dragleave', () => drop.style.borderColor = '#33507f');
+  drop.addEventListener('drop', e => {
+    e.preventDefault();
+    drop.style.borderColor = '#33507f';
+    if (e.dataTransfer.files[0]) { file.files = e.dataTransfer.files; showFile(); }
+  });
+  file.addEventListener('change', showFile);
+  function showFile() {
+    if (!file.files[0]) return;
+    preview.src = URL.createObjectURL(file.files[0]);
+    preview.style.display = 'block';
+    filename.textContent = file.files[0].name;
+  }
+
+  const btn = card.querySelector('#pg-shot-btn');
+  const result = card.querySelector('#pg-shot-result');
+  btn.addEventListener('click', async () => {
+    if (!file.files[0]) { alert('Please choose a screenshot first.'); return; }
+    btn.disabled = true;
+    btn.textContent = 'Reading the screenshot...';
+    const form = new FormData();
+    form.append('photo', file.files[0]);
+    try {
+      const res = await fetch('/screenshot', { method: 'POST', body: form });
+      const data = await res.json();
+      if (data.error) { alert(data.error); return; }
+      const colors = { safe:'#22c55e', suspicious:'#f59e0b', phishing:'#ef4444' };
+      const labels = { safe:'✓ Looks safe', suspicious:'⚠ Suspicious', phishing:'⚠ Likely phishing' };
+      const c = colors[data.verdict] || '#94a3b8';
+      const safety = Math.max(0, Math.min(100, 100 - data.score));
+      result.style.display = 'block';
+      result.innerHTML =
+        '<div style="border:1px solid ' + c + '66; background:' + c + '14; border-radius:16px; padding:20px;">' +
+          '<div style="display:flex; align-items:center; gap:18px;">' +
+            '<div style="font-size:42px; font-weight:800; color:' + c + ';">' + safety + '<span style="font-size:15px; color:#7c8db0;"> / 100 safety</span></div>' +
+            '<div style="font-size:19px; font-weight:700; color:' + c + ';">' + (labels[data.verdict] || data.verdict) + '</div>' +
+          '</div>' +
+          '<ul style="color:#dbe6f7; margin:14px 0 0; padding-left:20px; line-height:1.7;">' +
+            (data.reasons.length ? data.reasons.map(r => '<li>' + r + '</li>').join('') : '<li>Nothing worrying found.</li>') +
+          '</ul>' +
+          '<details style="margin-top:14px; color:#9fb2d1;"><summary style="cursor:pointer;">Words we read in the screenshot</summary>' +
+          '<div style="white-space:pre-wrap; background:rgba(5,12,28,.7); padding:12px; border-radius:10px; margin-top:10px; font-size:13.5px;">' +
+          (data.text ? data.text.replace(/</g, '&lt;') : 'No words could be read.') + '</div></details>' +
+        '</div>';
+    } catch (e) {
+      alert('Something went wrong. Please try again.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Check screenshot';
+    }
+  });
+})();
+</script>
+<style>
+  #hist { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)) !important; gap: 12px !important; }
+  #hist .pg-card {
+    background: rgba(10, 28, 52, .55) !important;
+    border: 1px solid rgba(56, 189, 248, .18) !important;
+    border-radius: 16px !important;
+    padding: 15px 14px 14px !important;
+    box-shadow: none !important;
+    backdrop-filter: blur(8px) !important;
+    font-family: inherit !important;
+  }
+  #hist .pg-top { justify-content: flex-start !important; gap: 9px !important; }
+  #hist .pg-top img { width: 22px !important; height: 22px !important; background: transparent !important; padding: 0 !important; border-radius: 5px !important; }
+  #hist .pg-name { text-align: left !important; font-size: 14px !important; font-weight: 600 !important; color: #e6f2fb !important; }
+  #hist .pg-arc { width: 104px !important; height: 104px !important; margin: 16px auto 4px !important; opacity: .92 !important; }
+  #hist .pg-inner { width: 94px !important; height: 94px !important; background: #0a1c34 !important; }
+  #hist .pg-num { font-size: 33px !important; font-weight: 750 !important; }
+  #hist .pg-of { font-size: 8.5px !important; letter-spacing: .12em !important; color: #6f8aa8 !important; margin-top: 5px !important; }
+  #hist .pg-time { font-size: 11.5px !important; color: #7e97b5 !important; margin: 9px 0 12px !important; }
+  #hist .pg-pill { padding: 8px !important; border-radius: 9px !important; font-size: 13px !important; }
+</style>
+<style>
+  #pg-card {
+    max-width: 920px !important;
+    background: rgba(6, 22, 42, .78) !important;
+    border: 1px solid rgba(45, 212, 191, .22) !important;
+    border-radius: 22px !important;
+    backdrop-filter: blur(14px) !important;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .35) !important;
+    font-family: inherit !important;
+  }
+  #pg-card > div:first-child {
+    margin: 10px 10px 0 !important;
+    background: rgba(13, 34, 61, .65) !important;
+    border: 1px solid rgba(56, 189, 248, .14) !important;
+    border-radius: 15px !important;
+    padding: 5px !important;
+    gap: 5px !important;
+  }
+  #pg-card button { font-family: inherit !important; }
+  #pg-tab-link, #pg-tab-shot {
+    border-radius: 11px !important;
+    padding: 14px 10px !important;
+    font-size: 15.5px !important;
+    letter-spacing: .01em !important;
+  }
+  #pg-panel-link, #pg-panel-shot { padding: 24px 26px 22px !important; }
+  #pg-panel-link input {
+    background: rgba(4, 18, 36, .75) !important;
+    border: 1px solid rgba(45, 212, 191, .25) !important;
+    border-radius: 14px !important;
+    color: #e8f4fb !important;
+    font-family: inherit !important;
+  }
+  #pg-panel-link button {
+    background: linear-gradient(90deg, #1d8cf8, #17c9b4) !important;
+    color: #03263d !important;
+    border: 0 !important;
+    border-radius: 12px !important;
+    font-weight: 750 !important;
+    box-shadow: 0 10px 28px rgba(20, 184, 166, .35) !important;
+  }
+  #pg-drop {
+    border-color: rgba(45, 212, 191, .35) !important;
+    background: rgba(8, 28, 50, .55) !important;
+    border-radius: 16px !important;
+  }
+  #pg-shot-btn {
+    background: linear-gradient(90deg, #1d8cf8, #17c9b4) !important;
+    color: #03263d !important;
+    box-shadow: 0 10px 28px rgba(20, 184, 166, .35) !important;
+    font-family: inherit !important;
+  }
+</style>
+<script>
+(function () {
+  const tabLink = document.getElementById('pg-tab-link');
+  const tabShot = document.getElementById('pg-tab-shot');
+  if (!tabLink || !tabShot) return;
+  function paint(shotActive) {
+    const active = 'background:linear-gradient(90deg,#1d8cf8,#17c9b4); color:#fff; box-shadow:0 10px 26px rgba(20,184,166,.35);';
+    const idle = 'background:transparent; color:#8fa9c7; box-shadow:none;';
+    tabLink.style.cssText += shotActive ? idle : active;
+    tabShot.style.cssText += shotActive ? active : idle;
+  }
+  tabLink.addEventListener('click', () => paint(false));
+  tabShot.addEventListener('click', () => paint(true));
+  paint(false);
+})();
+</script>
+<script>
+(function () {
+  const card = document.getElementById('pg-card');
+  const tabLink = document.getElementById('pg-tab-link');
+  const tabShot = document.getElementById('pg-tab-shot');
+  const panelLink = document.getElementById('pg-panel-link');
+  const panelShot = document.getElementById('pg-panel-shot');
+  if (!card || !tabLink || !tabShot) return;
+
+  const tabRow = tabLink.parentElement;
+  tabRow.style.gridTemplateColumns = '1fr 1fr 1fr';
+
+  const tabVoice = document.createElement('button');
+  tabVoice.id = 'pg-tab-voice';
+  tabVoice.type = 'button';
+  tabVoice.innerHTML = '🎙&nbsp; Check voice';
+  tabRow.appendChild(tabVoice);
+
+  const panelVoice = document.createElement('div');
+  panelVoice.id = 'pg-panel-voice';
+  panelVoice.style.cssText = 'padding:24px 26px 22px; display:none;';
+  panelVoice.innerHTML =
+    '<div id="pg-voice-drop" style="border:2px dashed rgba(45,212,191,.45); border-radius:16px; padding:34px 30px; background:rgba(8,28,50,.55); display:flex; align-items:center; gap:26px; cursor:pointer;">' +
+      '<div style="width:86px; height:86px; flex:0 0 86px; border-radius:50%; border:2px solid rgba(45,212,191,.65); display:flex; align-items:center; justify-content:center; font-size:38px; box-shadow:0 0 34px rgba(45,212,191,.35), inset 0 0 24px rgba(45,212,191,.18);">🎙</div>' +
+      '<div style="flex:1; min-width:0;">' +
+        '<div style="color:#e8f4fb; font-size:21px; font-weight:750;">Drag &amp; drop your audio file here</div>' +
+        '<div style="color:#8fa9c7; font-size:14px; margin-top:9px;">or <span style="color:#2dd4bf; font-weight:700; text-decoration:underline;">click to browse</span> &nbsp;•&nbsp; WAV, MP3, M4A, OGG, OPUS, WEBM or FLAC</div>' +
+        '<div id="pg-voice-file" style="display:none; align-items:center; gap:14px; margin-top:16px;">' +
+          '<span style="color:#2dd4bf; font-size:19px;">🎵</span>' +
+          '<span id="pg-voice-name" style="color:#dbeafe; font-size:14px; font-weight:650; word-break:break-all;"></span>' +
+          '<span id="pg-voice-wave" style="display:flex; align-items:center; gap:3px;"></span>' +
+        '</div>' +
+      '</div>' +
+      '<button id="pg-voice-btn" type="button" style="background:linear-gradient(90deg,#1d8cf8,#17c9b4); color:#03263d; border:0; padding:16px 30px; border-radius:12px; font-size:16px; font-weight:800; cursor:pointer; box-shadow:0 10px 28px rgba(20,184,166,.4); white-space:nowrap;">Check voice</button>' +
+    '</div>' +
+    '<input type="file" id="pg-voice-input" accept="audio/*,.opus" style="display:none;">' +
+    '<div id="pg-voice-result" style="display:none; margin-top:22px;"></div>';
+  card.appendChild(panelVoice);
+
+  const wave = panelVoice.querySelector('#pg-voice-wave');
+  [10,18,26,14,30,20,12,24,16,28,11,19].forEach(h => {
+    const bar = document.createElement('span');
+    bar.style.cssText = 'width:3px; border-radius:3px; background:#2dd4bf; height:' + h + 'px;';
+    wave.appendChild(bar);
+  });
+
+  function paint(active) {
+    const base = 'border:0; padding:14px 10px; font-size:15.5px; font-weight:700; cursor:pointer; font-family:inherit; border-radius:11px;';
+    const on = base + 'background:linear-gradient(90deg,#1d8cf8,#17c9b4); color:#fff; box-shadow:0 10px 26px rgba(20,184,166,.35);';
+    const off = base + 'background:transparent; color:#8fa9c7; box-shadow:none;';
+    tabLink.style.cssText = active === 'link' ? on : off;
+    tabShot.style.cssText = active === 'shot' ? on : off;
+    tabVoice.style.cssText = active === 'voice' ? on : off;
+    panelLink.style.display = active === 'link' ? 'block' : 'none';
+    panelShot.style.display = active === 'shot' ? 'block' : 'none';
+    panelVoice.style.display = active === 'voice' ? 'block' : 'none';
+  }
+  tabLink.addEventListener('click', () => paint('link'));
+  tabShot.addEventListener('click', () => paint('shot'));
+  tabVoice.addEventListener('click', () => paint('voice'));
+  paint('link');
+
+  const drop = panelVoice.querySelector('#pg-voice-drop');
+  const input = panelVoice.querySelector('#pg-voice-input');
+  const fileRow = panelVoice.querySelector('#pg-voice-file');
+  const fileName = panelVoice.querySelector('#pg-voice-name');
+  const btn = panelVoice.querySelector('#pg-voice-btn');
+  const result = panelVoice.querySelector('#pg-voice-result');
+
+  drop.addEventListener('click', e => { if (e.target !== btn) input.click(); });
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.borderColor = '#2dd4bf'; });
+  drop.addEventListener('dragleave', () => drop.style.borderColor = 'rgba(45,212,191,.45)');
+  drop.addEventListener('drop', e => {
+    e.preventDefault();
+    drop.style.borderColor = 'rgba(45,212,191,.45)';
+    if (e.dataTransfer.files[0]) { input.files = e.dataTransfer.files; showFile(); }
+  });
+  input.addEventListener('change', showFile);
+  function showFile() {
+    if (!input.files[0]) return;
+    fileName.textContent = input.files[0].name;
+    fileRow.style.display = 'flex';
+  }
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  btn.addEventListener('click', async e => {
+    e.stopPropagation();
+    if (!input.files[0]) { alert('Please choose an audio file first.'); return; }
+    btn.disabled = true;
+    btn.textContent = 'Checking...';
+    const form = new FormData();
+    form.append('audio', input.files[0]);
+    try {
+      const res = await fetch('/voice', { method: 'POST', body: form });
+      const data = await res.json();
+      if (data.error) { alert(data.error); return; }
+      const colors = { safe:'#22c55e', suspicious:'#f59e0b', phishing:'#ef4444' };
+      const labels = { safe:'✓ Looks safe', suspicious:'⚠ Suspicious', phishing:'⚠ Likely phishing' };
+      const c = colors[data.verdict] || '#94a3b8';
+      result.style.display = 'block';
+      result.innerHTML =
+        '<div style="border:1px solid ' + c + '66; background:' + c + '14; border-radius:16px; padding:22px;">' +
+          '<div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">' +
+            '<div style="font-size:46px; font-weight:850; color:' + c + ';">' + data.score + '<span style="font-size:15px; color:#7c8db0;"> / 100 risk score</span></div>' +
+            '<div style="font-size:20px; font-weight:750; color:' + c + ';">' + (labels[data.verdict] || data.verdict) + '</div>' +
+          '</div>' +
+          '<div style="color:#8fa9c7; font-size:13px; font-weight:700; letter-spacing:.08em; margin-top:20px;">WHAT THE CALLER SAID</div>' +
+          '<div style="color:#e8f4fb; font-size:17px; line-height:1.6; margin-top:8px;">“' + esc(data.text || 'No words could be heard.') + '”</div>' +
+          (data.matched_keywords.length
+            ? '<div style="margin-top:16px;">' + data.matched_keywords.map(k =>
+                '<span style="display:inline-block; border:1px solid ' + c + '88; color:#fecaca; background:' + c + '22; padding:6px 12px; border-radius:999px; font-size:13px; font-weight:700; margin:0 8px 8px 0;">' + esc(k) + '</span>').join('') + '</div>'
+            : '') +
+          '<ul style="color:#dbe6f7; margin:10px 0 0; padding-left:20px; line-height:1.75;">' +
+            (data.reasons.length ? data.reasons.map(r => '<li>' + esc(r) + '</li>').join('') : '<li>Nothing worrying found.</li>') +
+          '</ul>' +
+        '</div>';
+      result.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    } catch (err) {
+      alert('Something went wrong. Please try again.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Check voice';
+    }
+  });
+})();
+</script>
+</body></html>

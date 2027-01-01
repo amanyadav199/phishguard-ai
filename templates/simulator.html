@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attack Simulator - PhishGuard</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
+body{background:#020617;color:#e2e8f0;padding:24px;max-width:900px;margin:auto}
+a{color:#38bdf8;text-decoration:none}
+h1{font-size:34px;margin:14px 0 6px}
+p{color:#94a3b8;margin-bottom:20px;line-height:1.5}
+select{background:#0f172a;color:#e2e8f0;border:1px solid #1e293b;border-radius:10px;padding:12px;font-size:16px;width:100%;margin-bottom:20px}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:16px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.name{font-weight:700;word-break:break-all}
+.trick{color:#94a3b8;font-size:14px;margin:4px 0 10px}
+.bar{height:10px;background:#1e293b;border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;transition:width .6s}
+.score{font-weight:800}
+.safe{color:#4ade80}.suspicious{color:#fbbf24}.phishing{color:#f87171}
+</style>
+</head>
+<body>
+<a href="/">← Back to PhishGuard</a>
+<h1>Attack Simulator</h1>
+<p>Pick a real website. We will show the tricks attackers use to copy its name, and how the risk score climbs with each trick. None of these links are opened.</p>
+<select id="brand">
+<option value="paypal">paypal.com</option>
+<option value="google">google.com</option>
+<option value="amazon">amazon.com</option>
+<option value="microsoft">microsoft.com</option>
+<option value="instagram">instagram.com</option>
+</select>
+<div id="list"></div>
+<script>
+const brand=document.getElementById('brand'),list=document.getElementById('list');
+function variants(b){
+const swap=b.replace('l','1').replace('o','0');
+return [
+['https://www.'+b+'.com','The real website'],
+['https://www.'+b+b.slice(-1)+'.com','Extra letter added'],
+['https://www.'+swap+'.com','Lookalike characters, l becomes 1 and o becomes 0'],
+['https://www.'+b+'-login.com','Login word added to look official'],
+['https://www.'+b+'-secure-verify.com','Urgent words added to scare you'],
+['https://'+b+'.com.evil-site.com','Real name hidden at the front, real site is evil-site.com'],
+['http://www.'+b+'-login.xyz','No padlock and a cheap ending'],
+['https://www.'+b+'.com@evil-site.com','Everything before the @ is ignored by the browser']
+]}
+let runId=0;
+async function run(){
+const my=++runId;
+list.innerHTML='';
+for(const [url,trick] of variants(brand.value)){
+const card=document.createElement('div');card.className='card';
+card.innerHTML='<div class="top"><span class="name"></span><span class="score">...</span></div><div class="trick"></div><div class="bar"><div class="fill"></div></div>';
+card.querySelector('.name').textContent=url;
+card.querySelector('.trick').textContent=trick;
+if(my!==runId)return;
+list.appendChild(card);
+try{
+const d=await(await fetch('/simulate?url='+encodeURIComponent(url))).json();
+const s=card.querySelector('.score');
+s.textContent=d.score+' / 100 · '+d.verdict.toUpperCase();
+s.className='score '+d.verdict;
+const fill=card.querySelector('.fill');
+fill.style.width=d.score+'%';
+fill.style.background=d.verdict=='safe'?'#22c55e':d.verdict=='suspicious'?'#f59e0b':'#ef4444';
+}catch{card.querySelector('.score').textContent='error'}
+}}
+brand.onchange=run;run();
+</script>
+</body>
+</html>

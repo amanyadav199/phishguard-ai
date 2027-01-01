@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human Firewall - PhishGuard</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,sans-serif}
+body{background:#020617;color:#e2e8f0;padding:24px;max-width:800px;margin:auto}
+a{color:#38bdf8;text-decoration:none}
+h1{font-size:34px;margin:14px 0 6px}
+p{color:#94a3b8;line-height:1.5;margin-bottom:18px}
+.meta{display:flex;justify-content:space-between;color:#94a3b8;margin-bottom:10px}
+.bar{height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin-bottom:20px}
+.fill{height:100%;background:#38bdf8;transition:width .3s}
+.card{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:24px}
+.url{font-size:20px;font-weight:700;word-break:break-all;margin-bottom:22px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{border:0;border-radius:12px;padding:16px;font-size:17px;font-weight:800;cursor:pointer}
+.safe{background:#14532d;color:#bbf7d0}
+.phish{background:#7f1d1d;color:#fecaca}
+.next{background:#0369a1;color:#e0f2fe;width:100%;margin-top:14px;display:none}
+.why{display:none;margin-top:18px;line-height:1.55;color:#cbd5e1}
+.big{font-size:52px;font-weight:900;margin:10px 0}
+</style>
+</head>
+<body>
+<a href="/">← Back to PhishGuard</a>
+<h1>Human Firewall</h1>
+<p>Ten links, sixty seconds. For each one, decide: is it safe, or is it a trap? At the end we will tell you which trick catches you most.</p>
+<div class="meta"><span id="count"></span><span id="time"></span></div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+<div class="card" id="card">
+<div class="url" id="url"></div>
+<div class="btns">
+<button class="safe" id="bsafe">✓ Safe</button>
+<button class="phish" id="bphish">⚠ Phishing</button>
+</div>
+<div class="why" id="why"></div>
+<button class="next" id="next">Next link →</button>
+</div>
+<script>
+const Q=[
+['https://www.amazon.in/orders',true,'Real site','amazon.in is the real Amazon India domain. Extra words after the slash are just a page name.'],
+['https://www.amaz0n.in/orders',false,'Lookalike letters','Look closely: amaz0n has a zero instead of the letter o.'],
+['https://sbi.co.in/login',true,'Real site','sbi.co.in is the real SBI domain. A login page on the real domain is normal.'],
+['https://sbi-login-secure.xyz',false,'Brand name trick','The name mentions sbi, but the real domain is sbi-login-secure.xyz, which anyone can register.'],
+['https://paypal.com.evil-site.com',false,'Subdomain trick','Read from the right. The real domain is evil-site.com, paypal.com is just decoration in front.'],
+['https://accounts.google.com',true,'Real subdomain','accounts.google.com belongs to google.com, so it is genuine.'],
+['https://google.com@evil-site.com',false,'The @ trick','Everything before the @ is ignored by the browser. You actually land on evil-site.com.'],
+['https://www.hdfcbank.com',true,'Real site','hdfcbank.com is the official HDFC Bank domain.'],
+['http://185.220.14.9/hdfc/login',false,'Raw IP address','Numbers instead of a name, and no padlock. Real banks never send you to an IP address.'],
+['https://www.instagram.com/accounts/login',true,'Real site','instagram.com is genuine, and /accounts/login is just its login page.']
+];
+let i=0,score=0,left=60,missed={},done=false;
+const $=id=>document.getElementById(id);
+function show(){
+$('count').textContent='Link '+(i+1)+' of '+Q.length;
+$('fill').style.width=(i/Q.length*100)+'%';
+$('url').textContent=Q[i][0];
+$('why').style.display='none';$('next').style.display='none';
+$('bsafe').disabled=$('bphish').disabled=false;
+}
+function answer(saidSafe){
+if(done)return;
+const [url,isSafe,trick,why]=Q[i];
+const right=saidSafe===isSafe;
+if(right)score++;else missed[trick]=(missed[trick]||0)+1;
+$('bsafe').disabled=$('bphish').disabled=true;
+$('why').style.display='block';
+$('why').innerHTML=(right?'✅ Correct. ':'❌ That was a trap. ')+'<b>'+trick+'.</b> '+why;
+$('next').style.display='block';
+$('next').textContent=i===Q.length-1?'See my score':'Next link →';
+}
+$('bsafe').onclick=()=>answer(true);
+$('bphish').onclick=()=>answer(false);
+$('next').onclick=()=>{i++;i<Q.length?show():finish()};
+const timer=setInterval(()=>{
+left--;$('time').textContent=left+'s left';
+if(left<=0&&!done)finish();
+},1000);
+$('time').textContent='60s left';
+function finish(){
+done=true;clearInterval(timer);
+const pct=Math.round(score/Q.length*100);
+const weak=Object.entries(missed).sort((a,b)=>b[1]-a[1])[0];
+const weakness=weak?weak[0]:'None';
+$('count').textContent='Finished';$('fill').style.width='100%';
+$('card').innerHTML='<div>Your Human Firewall score</div><div class="big">'+pct+'%</div><p>'+
+(score===Q.length?'Perfect. No trick caught you.':
+'You spotted '+score+' of '+Q.length+'. The trick that catches you most is <b>'+weakness+'</b>, so slow down whenever you see it.')+
+'</p><p id="saved"></p><button class="next" style="display:block" onclick="location.reload()">Play again</button>';
+fetch('/quiz-score',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({score:score,total:Q.length,weakness:weakness})})
+.then(r=>r.json()).then(d=>{
+$('saved').textContent=d.logged_in?'Saved to your account.':'Sign in to save your score to your account.';
+}).catch(()=>{});
+}
+show();
+</script>
+</body>
+</html>
